@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Zach McMichael",
+    "slug": "zachmcmichael-website",
+    "version": "1.0.0",
+    "scheme": "zachmcmichael",
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-font"
+    ],
+    "newArchEnabled": true
+  }
+}
