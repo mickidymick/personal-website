@@ -1,27 +1,40 @@
 ---
 name: Personal website build status
-description: Current state of zachmcmichael.com build - what's done, what's next, design decisions made
+description: Current state of zachmcmichael.com - structure, what's done, what's pending
 type: project
 ---
 
-Building zachmcmichael.com as a recruiter-facing landing page using the same Expo + Vercel free hosting stack as the mcmichael-munchies project.
+zachmcmichael.com is a recruiter-facing site built on Expo Router + React Native Web, deployed via GitHub Pages with a custom domain.
 
-**Completed:**
-- Expo/React Native Web project scaffolded with Vercel deployment config
-- Nav bar with routing: Home | VMem | yed | Publications
-- Home page: hero (with circular headshot), stats cards, short about, project preview cards, compact pub list
-- VMem detail page: problem/solution, key results, tech details, related pubs, repo links
-- yed detail page: stats, architecture, plugin ecosystem showcase, repo links
-- Publications page: full paper cards with abstracts, DOI/PDF links, presentations
-- PDFs copied to public/ (resume, CV, both papers)
+**Stack:**
+- Expo Router 6, React Native Web, TypeScript
+- Static export via `npx expo export --platform web` → `dist/`
+- GitHub Pages deploy via `.github/workflows/deploy.yml` (push to main triggers deploy)
+- Custom domain `zachmcmichael.com` via CNAME file in `public/`
+- `vercel.json` still in repo as an unused fallback option (safe to delete)
 
-**Next steps - adding visuals:**
-- Hero photo is a casual selfie with hat - works for now, swap for something more professional later
-- Still need: VMem architecture diagram, performance graphs, memory tiering diagram
-- Still need: yed screenshots/GIFs (syntax highlighting, LSP, split panes, editing workflow)
-- Still need: conference presentation photo, optional USAF photo
-- Still need: ypm screenshot (nice-to-have)
+**Pages:**
+- `app/index.tsx` — Landing: hero, stats, about, project cards (VMem, yed), 3 publications, footer
+- `app/vmem.tsx` — VMem detail: problem, architecture figure, solution, throughput figure, results, tech, related pubs, CTA
+- `app/yed.tsx` — yed detail: header w/ logo on light blue circle, hero banner, 4 stats, role narrative, featured diff plugin (4 algorithms), LSP + mouse "IDE push" sections, ypm, plugin gallery, "How We Work", CTA. Buttons: My GitHub / yed core / yed website / Discord.
+- `app/publications.tsx` — Header w/ stat bar (3 papers · 2 presentations · MEMSYS · ISMM · TACO), 3 papers, 2 presentations
+- `app/+html.tsx` — root HTML with OG metadata + favicon link
+- `components/NavBar.tsx`, `components/Footer.tsx` — shared chrome on every page
+- Per-page `<title>` tags via `<Stack.Screen options={{ title }} />`
 
-**Why:** Site should showcase what paper can't - not duplicate the resume. Focus on projects, links, and visual impact. Recruiters already have the resume in hand.
+**Visuals wired in:**
+- VMem: real architecture diagram + throughput chart cropped from MEMSYS '25 paper
+- yed: hero, diff, LSP, mouse, ypm, tree_view, bookmarks, custom_frames screenshots from your-editor.org/assets/images/ (copied to public/images/ with `yed_` prefix)
+- Favicon: ZM monogram on Colors.primary blue (assets/favicon.png + public/favicon.png)
+- OG image: public/linkedin-banner.png (1584x396, slightly off the 1.91:1 ideal but functional)
 
-**How to apply:** Keep content project-focused, don't add resume-style sections. Prioritize visuals and interactivity over text.
+**Pending:**
+- Hero photo on landing page is a casual selfie with hat — swap for something more professional eventually
+- ORNL line will need updating after Summer 2026 starts (currently date-neutral "Research Intern, Oak Ridge National Laboratory (Summer 2026)")
+- Conference presentation photo (nice-to-have)
+- TACO '25 paper PDF is missing from public/papers/ — user said it's fine for now
+
+**How to apply:**
+- Code-level changes: edit and push to main; the GH Actions workflow rebuilds and redeploys
+- Site should remain project-focused and impact-focused, not resume-style
+- For shared-credit projects (yed), keep attribution accurate (Brandon owns yed core)

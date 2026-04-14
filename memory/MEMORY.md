@@ -1,0 +1,4 @@
+- [Zach McMichael - Profile](user_profile.md) — PhD candidate, memory systems researcher, USAF vet, building recruiter-facing site
+- [Website build status](project_website_status.md) — Pages, visuals wired, what's pending; deployed via GH Pages
+- [Site design preferences](feedback_site_design.md) — Not a resume; showcase projects, visuals, easy link access
+- [Website deployment references](reference_website_deployment.md) — GoDaddy DNS, GH Pages, repo location, yed asset source
