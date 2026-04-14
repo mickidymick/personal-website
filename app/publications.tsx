@@ -1,5 +1,7 @@
 import { ScrollView, View, Text, StyleSheet, Pressable, Linking, Platform, useWindowDimensions } from 'react-native';
+import { Stack } from 'expo-router';
 import { Colors, Layout } from '@/constants/colors';
+import Footer from '@/components/Footer';
 
 function openLink(url: string) {
   if (Platform.OS === 'web') {
@@ -64,6 +66,7 @@ export default function PublicationsPage() {
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <Stack.Screen options={{ title: 'Publications - J. Zach McMichael' }} />
       {/* Header */}
       <View style={styles.header}>
         <View style={[styles.container, { paddingVertical: compact ? 40 : 64 }]}>
@@ -71,6 +74,20 @@ export default function PublicationsPage() {
           <Text style={styles.subtitle}>
             Peer-reviewed research in memory systems, heterogeneous architectures, and runtime optimization.
           </Text>
+          <View style={[styles.headerStats, compact && { flexDirection: 'column', gap: 8 }]}>
+            <View style={styles.headerStat}>
+              <Text style={styles.headerStatValue}>3</Text>
+              <Text style={styles.headerStatLabel}>Papers</Text>
+            </View>
+            <View style={styles.headerStat}>
+              <Text style={styles.headerStatValue}>2</Text>
+              <Text style={styles.headerStatLabel}>Presentations</Text>
+            </View>
+            <View style={styles.headerStat}>
+              <Text style={styles.headerStatValue}>MEMSYS · ISMM · TACO</Text>
+              <Text style={styles.headerStatLabel}>Venues</Text>
+            </View>
+          </View>
         </View>
       </View>
 
@@ -127,6 +144,8 @@ export default function PublicationsPage() {
           date="November 2024"
         />
       </View>
+
+      <Footer />
     </ScrollView>
   );
 }
@@ -156,6 +175,30 @@ const styles = StyleSheet.create({
     color: '#94a3b8',
     lineHeight: 28,
     maxWidth: 600,
+    marginBottom: 24,
+  },
+  headerStats: {
+    flexDirection: 'row',
+    gap: 28,
+    flexWrap: 'wrap',
+  },
+  headerStat: {
+    paddingRight: 28,
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(148,163,184,0.2)',
+  },
+  headerStatValue: {
+    fontSize: 18,
+    fontFamily: 'Inter_700Bold',
+    color: Colors.primary,
+    marginBottom: 2,
+  },
+  headerStatLabel: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#64748b',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
 
   sectionTitle: {

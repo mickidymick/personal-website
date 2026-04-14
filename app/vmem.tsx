@@ -1,5 +1,7 @@
-import { ScrollView, View, Text, StyleSheet, Pressable, Linking, Platform, useWindowDimensions } from 'react-native';
+import { ScrollView, View, Text, Image, StyleSheet, Pressable, Linking, Platform, useWindowDimensions } from 'react-native';
+import { Stack } from 'expo-router';
 import { Colors, Layout } from '@/constants/colors';
+import Footer from '@/components/Footer';
 
 function openLink(url: string) {
   if (Platform.OS === 'web') {
@@ -50,13 +52,17 @@ export default function VMemPage() {
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <Stack.Screen options={{ title: 'VMem - J. Zach McMichael' }} />
       {/* Header */}
       <View style={styles.header}>
         <View style={[styles.container, { paddingVertical: compact ? 40 : 64 }]}>
-          <Text style={styles.label}>Research Project</Text>
+          <Text style={styles.label}>Research Project · Published MEMSYS '25</Text>
           <Text style={[styles.title, compact && { fontSize: 32 }]}>VMem</Text>
           <Text style={styles.subtitle}>
-            Enabling Application Management of Physical Memory Resources
+            A Linux userspace runtime that lets applications manage physical memory directly — no kernel patches, no custom hardware.
+          </Text>
+          <Text style={styles.coauthors}>
+            With Jacob Malloy, Brandon Kammerdiener, Michael R. Jantz (UTK) · Terry Jones (ORNL) · Kshitij A. Doshi (Intel)
           </Text>
           <View style={[styles.btnRow, compact && { flexDirection: 'column' }]}>
             <LinkBtn href="https://gitlab.com/corsys/vmem">Source Code (GitLab)</LinkBtn>
@@ -70,11 +76,22 @@ export default function VMemPage() {
       <View style={styles.container}>
         <Text style={styles.sectionTitle}>The Problem</Text>
         <Text style={styles.body}>
-          Modern systems increasingly feature heterogeneous memory - DRAM, NVRAM, HBM, CXL-attached memory - each with different bandwidth, latency, and capacity characteristics. But Linux manages all physical memory through a single, opaque kernel subsystem. Applications have no say in which memory tier their data lives on, when pages get migrated, or how page faults are resolved.
+          Modern systems increasingly mix memory types — DRAM, NVRAM, HBM, CXL — each with different bandwidth, latency, and capacity. But Linux manages all of it through a single opaque subsystem. Applications have no say in which tier their data lives on, when pages migrate, or how faults are resolved, so the OS makes placement decisions blind to application semantics.
         </Text>
-        <Text style={[styles.body, { marginTop: 12 }]}>
-          This means the OS makes memory placement decisions with no knowledge of application semantics. The result: suboptimal data placement, unnecessary page faults, and migration decisions that work against the application rather than for it.
-        </Text>
+      </View>
+
+      {/* Architecture Diagram */}
+      <View style={styles.container}>
+        <View style={styles.figureCard}>
+          <Image
+            source={{ uri: '/images/vmem_architecture.png' }}
+            style={styles.figureImage}
+            resizeMode="contain"
+          />
+          <Text style={styles.figureCaption}>
+            Design overview of the VMem framework. The runtime intercepts page faults via userfaultfd and routes pages across high-performance RAM and conventional DRAM tiers without kernel modifications. (From McMichael et al., MEMSYS '25.)
+          </Text>
+        </View>
       </View>
 
       {/* Solution */}
@@ -108,14 +125,28 @@ export default function VMemPage() {
         </Text>
       </View>
 
+      {/* Performance Graph */}
+      <View style={styles.container}>
+        <View style={styles.figureCard}>
+          <Image
+            source={{ uri: '/images/vmem_throughput.png' }}
+            style={styles.figureImageWide}
+            resizeMode="contain"
+          />
+          <Text style={styles.figureCaption}>
+            Throughput of memory migration operations with VMem (GB/s, log scale). VMem's page table updates reach up to 800x the throughput of Linux's default mbind-based migration. (From McMichael et al., MEMSYS '25.)
+          </Text>
+        </View>
+      </View>
+
       {/* Results */}
       <View style={styles.container}>
         <Text style={styles.sectionTitle}>Key Results</Text>
         <View style={[styles.resultsRow, compact && { flexDirection: 'column' }]}>
           <ResultCard
             value="800x"
-            label="Faster page table updates"
-            detail="Compared to default Linux for write-infrequent mappings"
+            label="Faster memory remapping"
+            detail="vs. Linux mmap/munmap for write-infrequent mappings"
           />
           <ResultCard
             value="20-295x"
@@ -153,16 +184,22 @@ export default function VMemPage() {
       {/* Related Work */}
       <View style={styles.container}>
         <Text style={styles.sectionTitle}>Related Publications</Text>
+        <Text style={[styles.body, { marginBottom: 16 }]}>
+          Profile-guided object tiering across DRAM and Intel Optane NVRAM, achieving up to 1.6x speedup over default allocation. This work informed the tiering strategies VMem exposes at the runtime level.
+        </Text>
         <View style={styles.relatedPub}>
           <Text style={styles.relatedTitle}>Flexible and Effective Object Tiering for Heterogeneous Memory Systems</Text>
-          <Text style={styles.relatedVenue}>ISMM '23 / ACM TACO '25</Text>
-          <Text style={[styles.body, { marginTop: 8 }]}>
-            Profile-guided framework that automatically places application objects across DRAM and Intel Optane NVRAM, achieving up to 1.6x speedup over default allocation. This work informed the memory tiering strategies that VMem enables at the runtime level.
-          </Text>
-          <View style={[styles.btnRow, { marginTop: 12 }]}>
-            <Link href="https://doi.org/10.1145/3591195.3595277">ISMM '23 DOI</Link>
-            <Link href="https://doi.org/10.1145/3708540">TACO '25 DOI</Link>
-            <Link href="/papers/2022_ISMM.pdf">ISMM PDF</Link>
+          <Text style={styles.relatedVenue}>ACM TACO '25 · Journal extension</Text>
+          <View style={[styles.btnRow, { marginTop: 10 }]}>
+            <Link href="https://doi.org/10.1145/3708540">DOI</Link>
+          </View>
+        </View>
+        <View style={[styles.relatedPub, { marginTop: 12 }]}>
+          <Text style={styles.relatedTitle}>Flexible and Effective Object Tiering for Heterogeneous Memory Systems</Text>
+          <Text style={styles.relatedVenue}>ISMM '23</Text>
+          <View style={[styles.btnRow, { marginTop: 10 }]}>
+            <Link href="https://doi.org/10.1145/3591195.3595277">DOI</Link>
+            <Link href="/papers/2022_ISMM.pdf">PDF</Link>
           </View>
         </View>
       </View>
@@ -170,9 +207,9 @@ export default function VMemPage() {
       {/* CTA */}
       <View style={styles.container}>
         <View style={styles.cta}>
-          <Text style={styles.ctaTitle}>Interested?</Text>
+          <Text style={styles.ctaTitle}>Dig in</Text>
           <Text style={styles.ctaBody}>
-            VMem is open source. Check out the code, read the paper, or get in touch.
+            VMem is open source. Browse the code, read the paper, or reach out if you want to talk memory systems.
           </Text>
           <View style={[styles.btnRow, compact && { flexDirection: 'column' }]}>
             <LinkBtn href="https://gitlab.com/corsys/vmem">View Source</LinkBtn>
@@ -180,6 +217,8 @@ export default function VMemPage() {
           </View>
         </View>
       </View>
+
+      <Footer />
     </ScrollView>
   );
 }
@@ -216,8 +255,45 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     color: '#94a3b8',
     lineHeight: 28,
-    marginBottom: 28,
+    marginBottom: 16,
     maxWidth: 600,
+  },
+  coauthors: {
+    fontSize: 14,
+    fontFamily: 'Inter_400Regular',
+    color: '#64748b',
+    lineHeight: 22,
+    marginBottom: 28,
+    maxWidth: 700,
+  },
+  figureCard: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 12,
+    padding: 24,
+    alignItems: 'center',
+  },
+  figureImage: {
+    width: '100%',
+    maxWidth: 520,
+    aspectRatio: 1000 / 980,
+    marginBottom: 16,
+  },
+  figureImageWide: {
+    width: '100%',
+    maxWidth: 900,
+    aspectRatio: 1780 / 820,
+    marginBottom: 16,
+  },
+  figureCaption: {
+    fontSize: 13,
+    lineHeight: 20,
+    fontFamily: 'Inter_400Regular',
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    maxWidth: 700,
+    fontStyle: 'italic',
   },
 
   sectionTitle: {

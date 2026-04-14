@@ -1,6 +1,7 @@
 import { ScrollView, View, Text, Image, StyleSheet, Pressable, Linking, Platform, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Stack } from 'expo-router';
 import { Colors, Layout } from '@/constants/colors';
+import Footer from '@/components/Footer';
 
 function openLink(url: string) {
   if (Platform.OS === 'web') {
@@ -72,13 +73,20 @@ export default function LandingPage() {
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <Stack.Screen options={{ title: 'J. Zach McMichael - Systems Researcher' }} />
       {/* ---- Hero ---- */}
       <View style={styles.hero}>
         <View style={[styles.container, styles.heroInner, compact && { flexDirection: 'column-reverse', paddingVertical: 48 }, !compact && { paddingVertical: 80 }]}>
           <View style={[styles.heroText, compact && { alignItems: 'center' }]}>
             <Text style={[styles.heroName, compact && { fontSize: 36, textAlign: 'center' }]}>J. Zach McMichael</Text>
+            <Text style={[styles.heroAffiliation, compact && { textAlign: 'center' }]}>
+              PhD Candidate, University of Tennessee-Knoxville · Research Intern, Oak Ridge National Laboratory (Summer 2026)
+            </Text>
             <Text style={[styles.heroTagline, compact && { textAlign: 'center' }]}>
-              Systems researcher building tools that give applications direct control over physical memory.
+              Systems researcher and tool-builder. I work on memory runtimes for heterogeneous hardware and I'm the most prominent plugin developer behind yed, a terminal editor pushing toward IDE capabilities.
+            </Text>
+            <Text style={[styles.heroSeeking, compact && { textAlign: 'center' }]}>
+              Seeking systems software engineering roles · Available May 2027
             </Text>
 
             <View style={[styles.btnRow, compact && { justifyContent: 'center' }]}>
@@ -107,9 +115,9 @@ export default function LandingPage() {
       {/* ---- At a Glance ---- */}
       <View style={styles.container}>
         <View style={[styles.statsRow, compact && { flexDirection: 'column' }]}>
-          <StatCard value="800x" label="Faster memory remapping with VMem" />
+          <StatCard value="800x" label="Faster memory remapping vs. Linux mmap (VMem)" />
           <StatCard value="3" label="ACM publications" />
-          <StatCard value="60K+" label="Lines of C in yed ecosystem" />
+          <StatCard value="23" label="yed plugins I authored (~12.7K LOC)" />
           <StatCard value="4 yrs" label="USAF veteran" />
         </View>
       </View>
@@ -117,7 +125,7 @@ export default function LandingPage() {
       {/* ---- About ---- */}
       <View style={styles.container}>
         <Text style={styles.aboutText}>
-          PhD candidate at UT-Knoxville and incoming ORNL research intern. I build userspace runtimes and kernel mechanisms that let applications manage their own physical memory across DRAM, NVRAM, HBM, and CXL. Before grad school, I spent four years as an avionics technician in the Air Force. I also co-maintain a terminal text editor with a plugin ecosystem of 60K+ lines of C.
+          I work at the intersection of operating systems and heterogeneous memory — building runtimes that let applications reason about DRAM, HBM, NVRAM, and CXL directly, without kernel patches or custom hardware. On the side, I'm the most prominent plugin developer behind yed, a terminal editor, and co-created its package manager ypm. Before grad school, I spent four years in the Air Force as an avionics technician.
         </Text>
       </View>
 
@@ -134,9 +142,9 @@ export default function LandingPage() {
           />
           <ProjectCard
             title="yed"
-            tagline="Your Editor"
-            description="A fast, dependency-free, plugin-based terminal text editor. 106 GitHub stars, 17 releases, and a plugin package manager powering 20+ community plugins."
-            tech={['C', 'Plugin Architecture', 'LSP', 'Terminal UI']}
+            tagline="Plugin developer & ypm co-creator"
+            description="yed is Brandon Kammerdiener's terminal editor; I'm the most prominent plugin developer. 23 plugins, ~12.7K lines of C/C++ — including a diff plugin that implements the same 4 algorithms that ship with Git."
+            tech={['C', 'C++', 'LSP', 'Diff Algorithms', 'Plugin Architecture']}
             onPress={() => router.push('/yed')}
           />
         </View>
@@ -159,30 +167,17 @@ export default function LandingPage() {
         />
         <PubRow
           title="Flexible and Effective Object Tiering for Heterogeneous Memory Systems"
-          venue="ISMM '23 / ACM TACO '25"
+          venue="ACM TACO '25 (Journal extension)"
+          doi="https://doi.org/10.1145/3708540"
+        />
+        <PubRow
+          title="Flexible and Effective Object Tiering for Heterogeneous Memory Systems"
+          venue="ISMM '23"
           doi="https://doi.org/10.1145/3591195.3595277"
         />
       </View>
 
-      {/* ---- Footer ---- */}
-      <View style={styles.footer}>
-        <View style={[styles.container, { marginBottom: 0 }]}>
-          <View style={[styles.footerLinks, compact && { flexDirection: 'column', gap: 8 }]}>
-            <Pressable onPress={() => openLink('mailto:utbigmac41@gmail.com')}>
-              <Text style={styles.footerLink}>utbigmac41@gmail.com</Text>
-            </Pressable>
-            <Pressable onPress={() => openLink('https://github.com/mickidymick')}>
-              <Text style={styles.footerLink}>GitHub</Text>
-            </Pressable>
-            <Pressable onPress={() => openLink('https://gitlab.com/mickidymick')}>
-              <Text style={styles.footerLink}>GitLab</Text>
-            </Pressable>
-            <Pressable onPress={() => openLink('https://linkedin.com/in/jeffmcmichael')}>
-              <Text style={styles.footerLink}>LinkedIn</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      <Footer />
     </ScrollView>
   );
 }
@@ -229,13 +224,29 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     marginBottom: 12,
   },
+  heroAffiliation: {
+    fontSize: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: '#cbd5e1',
+    lineHeight: 24,
+    marginBottom: 16,
+    maxWidth: 600,
+  },
   heroTagline: {
     fontSize: 20,
     fontFamily: 'Inter_400Regular',
     color: '#94a3b8',
     lineHeight: 30,
-    marginBottom: 32,
+    marginBottom: 16,
     maxWidth: 600,
+  },
+  heroSeeking: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: Colors.primary,
+    marginBottom: 28,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
 
   // Buttons
@@ -392,21 +403,4 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
 
-  // Footer
-  footer: {
-    backgroundColor: '#0f172a',
-    paddingVertical: 32,
-    marginTop: 'auto' as any,
-  },
-  footerLinks: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 24,
-    flexWrap: 'wrap',
-  },
-  footerLink: {
-    fontSize: 14,
-    fontFamily: 'Inter_600SemiBold',
-    color: '#94a3b8',
-  },
 });
